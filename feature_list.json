@@ -1,0 +1,147 @@
+[
+  {
+    "id": "SET-01",
+    "title": "Locked Windows toolchain",
+    "depends_on": [],
+    "acceptance": [
+      "Sync the dev group twice with the same uv.lock.",
+      "Run real power flow, fit/predict and CP-SAT checks."
+    ],
+    "status": "passed",
+    "evidence": [
+      "uv lock and repeated locked dev sync resolved 65 packages on Python 3.12.16. uv pip check found no conflicts.",
+      "scripts/doctor.py reported 0.999933 pu, [10.097, 27.903] and optimum 3."
+    ]
+  },
+  {
+    "id": "PEAK-01",
+    "title": "F-07 peak calculation",
+    "depends_on": [
+      "SET-01"
+    ],
+    "acceptance": [
+      "Read all 14 samples and find the peak.",
+      "Verify whole-home dispatch, opt-outs, faults, reserve, duration and fairness.",
+      "Check 700, 350, 1,000 and 34 unique skips."
+    ],
+    "status": "passed",
+    "evidence": [
+      "tests/test_peak.py passed. Observed 667 selected, 2,199.9 kW after dispatch and 70.5882% projected charge.",
+      "Observed residuals of 95 kW at 350 homes and 0.2 kW at 700 homes with 34 skips."
+    ]
+  },
+  {
+    "id": "UI-01",
+    "title": "Offline Feeder Flex Console",
+    "depends_on": [
+      "PEAK-01"
+    ],
+    "acceptance": [
+      "Change enrollment and charge. Confirm one calculated point and a labelled CSV.",
+      "Skip H-0001 once and rerun. Probe localhost health and confirm shutdown."
+    ],
+    "status": "passed",
+    "evidence": [
+      "Both Streamlit AppTests passed, including chart trace lengths 14, 14 and 1, skip persistence and zero selections. Export fields checked in test_peak.py.",
+      "Local health responded 200 ok on port 53019. Test process stopped and port closed."
+    ]
+  },
+  {
+    "id": "DEV-01",
+    "title": "Session workflow and checks",
+    "depends_on": [
+      "SET-01"
+    ],
+    "acceptance": [
+      "Validate three skills, sample both hook handlers and verify nonblocking failure behavior.",
+      "Run fast and full checks and inspect CI and handoff."
+    ],
+    "status": "passed",
+    "evidence": [
+      "Three skill validations passed. tests/test_hooks.py and tests/test_hand_off.py passed with sample events. Hook trust unchanged.",
+      "Ruff, 42 fast tests, 46 full tests and 100% src/saanjh statement coverage passed locally. CI workflow authored, not run on GitHub."
+    ]
+  },
+  {
+    "id": "F07-01",
+    "title": "Model the synthetic feeder and transformers in pandapower",
+    "depends_on": [
+      "PEAK-01"
+    ],
+    "acceptance": [
+      "Define explicit fictional buses, transformers, lines and load allocation with units.",
+      "Compare baseline and intervention on identical timestamps and loads. Report convergence, losses and loading."
+    ],
+    "status": "pending",
+    "evidence": []
+  },
+  {
+    "id": "F07-02",
+    "title": "Forecast demand at 16:00 with LightGBM",
+    "depends_on": [
+      "F07-01"
+    ],
+    "acceptance": [
+      "Use only inputs known at 16:00 Asia/Kolkata.",
+      "Compare chronological holdout error in kW with a simple baseline and test for leakage."
+    ],
+    "status": "pending",
+    "evidence": []
+  },
+  {
+    "id": "F07-03",
+    "title": "Schedule five-minute OR-Tools dispatch and recharge",
+    "depends_on": [
+      "F07-01",
+      "F07-02"
+    ],
+    "acceptance": [
+      "Enforce transformer constraints, daily limits, 90 minutes, overrides, reserve and monthly fairness.",
+      "Track charge and deferred kWh. Stagger recharge at 80% efficiency.",
+      "Expose rebound peaks and infeasibility on the same baseline."
+    ],
+    "status": "pending",
+    "evidence": []
+  },
+  {
+    "id": "F07-04",
+    "title": "Simulate household and DISCOM workflows",
+    "depends_on": [
+      "F07-03"
+    ],
+    "acceptance": [
+      "Simulate alerts, opt-out, DISCOM approval and Saathi service screens.",
+      "Use mock MQTT telemetry and plan an isolated Wokwi ESP32 simulation. Keep WhatsApp sandbox and devices optional and separate from offline runs."
+    ],
+    "status": "pending",
+    "evidence": []
+  },
+  {
+    "id": "F07-05",
+    "title": "Evaluate measurement, economics and reliability",
+    "depends_on": [
+      "F07-03",
+      "F07-04"
+    ],
+    "acceptance": [
+      "Cross-check pre-event demand against simulated transformer and feeder readings.",
+      "Document auditable credit assumptions and unit economics. Never issue credits.",
+      "Compare 350/700/1,000 homes, skips and recharge. Separate simulated estimates from field measurements and the idealized 48/60 expectation for uniform 50–250 kW shortfalls at 210 kW."
+    ],
+    "status": "pending",
+    "evidence": []
+  },
+  {
+    "id": "F07-06",
+    "title": "Prepare the judge briefing",
+    "depends_on": [
+      "F07-05"
+    ],
+    "acceptance": [
+      "Present solution, architecture, household and operator journeys, ownership and maintenance.",
+      "Include baseline comparison, runnable demo script and limitations."
+    ],
+    "status": "pending",
+    "evidence": []
+  }
+]

@@ -1,0 +1,21 @@
+name: SAANJH checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install locked project and development tools
+        run: python scripts/setup.py
+      - name: Run Ruff, unit tests, doctor, UI, coverage and loopback smoke
+        shell: pwsh
+        run: |
+          $env:UV_CACHE_DIR = "$PWD\.uv-cache"
+          $env:UV_PYTHON_INSTALL_DIR = "$PWD\.python-local"
+          .\.bootstrap\Scripts\uv.exe run --locked --offline python scripts/check.py full
